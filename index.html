@@ -92,7 +92,7 @@ function download(){
  let a=document.createElement('a');a.download='Mesa-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({people:mode==='demo'?people:raw,topics:topics(),events},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 </script><script>let raw=[],occupied=[],mode='cloud',session=sessionStorage.mesaNubeV1||(sessionStorage.mesaNubeV1=Array.from(crypto.getRandomValues(new Uint32Array(5))).join('-')),secret=new URLSearchParams(location.hash.slice(1)).get('mesa'),total=-1
-function info(){return '<p class="tag">Mesa compartida · '+occupied.length+'/6 presentes · Visible para la mesa</p>'}
+function info(){return '<p class="tag">Mesa en línea · '+occupied.length+'/6 presentes · Visible para la mesa</p>'}
 function panel(title,body){$('identity').innerHTML='';$('app').innerHTML='<main id="login"><article><label>Mesa de socios</label><h1>'+title+'</h1>'+body+'</article></main>'}
 function choose(){
  panel('¿Quién eres?', '<p>Elige tu nombre para compartir tu perspectiva. Los perfiles en uso se liberan al pulsar Cambiar o después de dos minutos de inactividad.</p><label for="who">Tu nombre</label><select id="who" style="width:100%;margin-bottom:16px" onchange="if(this.value)selectPerson(+this.value)"><option value="">Selecciona tu nombre</option>'+people.map((n,i)=>'<option value="'+i+'" '+(occupied.includes(i)?'disabled':'')+'>'+n+(occupied.includes(i)?' · En uso':'')+'</option>').join('')+'</select><small>La selección se basa en la confianza. No verifica tu identidad.</small>')
@@ -110,10 +110,15 @@ function merge(i){
  $('editor'+topic).open=true;box.value=value;box.dispatchEvent(new Event('input'));box.focus()
 }
 
-async function sync(kind='read',msg='',rev=0){
- if(busy){if(kind!=='read')note('Actualizando la mesa. Intenta de nuevo.');return}
- busy=true
- let t=topic
+let nextWrite=null
+async function sync(kind='read',msg='',rev=0,t=topic){
+ if(busy){
+ if(kind==='read')return
+ if(busy==='read'&&!nextWrite){nextWrite=[kind,msg,rev,t];note('Guardando…')}
+ else note('Hay un envío pendiente. Espera su confirmación.')
+ return
+ }
+ busy=kind
  try{
  const res=await fetch('https://delpvoiyfljrzzywqkzk.supabase.co/rest/v1/rpc/mesa',{method:'POST',headers:{apikey:'sb_publishable_BTPpMJfHPMRSMl8SNS6C3Q_n57BwBZE','Content-Type':'application/json'},body:JSON.stringify({invitacion:secret,sesion:session,accion:kind,tema:t,version:rev,mensaje:msg,conocidos:events.length}),signal:AbortSignal.timeout(15000)})
  const d=await res.json()
@@ -122,13 +127,16 @@ async function sync(kind='read',msg='',rev=0){
  if(d.error){note(d.error);return}
  if(!d.events)d.events=events;const moved=me!==d.user,changed=events.length!==d.events.length||occupied.join()!=d.occupied.join()||moved||!ready
  raw=d.names;people=raw.map(esc);occupied=d.occupied;events=d.events;me=d.user
- if(moved){draft={};view=0;topic=current()}
+ if(moved){if(me>=0&&d.user<0&&kind!=='leave')note('La reserva venció. Elige tu nombre para regresar.');draft={};view=0;topic=current()}
  $('status').textContent='En línea'
- if(kind!=='read'){delete draft[kind+t];if(!['join','leave'].includes(kind))note('Compartido con la mesa')}
+ if(kind!=='read'){if(draft[kind+t]?.msg.trim()===msg)delete draft[kind+t];if(!['join','leave'].includes(kind))note('Compartido con la mesa')}
  if(changed||kind!=='read'){if(me<0)choose();else render()}
  ready=true
  }catch{$('status').textContent='Sin conexión';if(!ready)panel('Reconectando…','Comprueba tu conexión a internet. Volveremos a intentarlo automáticamente.');else if(kind!=='read')note('Comprueba el historial y vuelve a intentar.')}
- finally{busy=false}
+ finally{
+ busy=false
+ if(nextWrite){const args=nextWrite;nextWrite=null;sync(...args)}
+ }
 }
 
 function archive(){
