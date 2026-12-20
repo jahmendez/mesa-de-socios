@@ -123,10 +123,51 @@ function accept(c){
 }
 function disconnected(){
  connected=false;status('Sin conexión')
- if(mode==='guest'&&me<1)panel('Mesa sin conexión','<p>Pide a quien organiza que mantenga abierta la reunión. Comprueba la red y vuelve a intentar.</p><button onclick="location.reload()">Reintentar</button>')
+ if(mode==='guest'&&me<1)panel('Mesa sin conexión','<p>Pide a quien organiza que mantenga abierta la reunión. Prueba con otra red o usa la versión de Wi-Fi local.</p><button onclick="location.reload()">Reintentar</button>')
  else note('Sin conexión. Copia tus borradores y recarga para volver a entrar.')
 }
-function start(){
+// Use the same device's channel if the meeting is already open in another tab.
+function localBridge(name){
+ const bus=new BroadcastChannel('mesa-'+name),clients=new Map(),uid=id()
+ function endpoint(key){
+ const handlers={},c={open:true,on:(type,fn)=>handlers[type]=fn,
+ send:data=>bus.postMessage({key,from:mode,data}),
+ receive:d=>handlers.data?.(d),
+ close:()=>{if(c.open){c.open=false;clients.delete(key);handlers.close?.()}}}
+ clients.set(key,c);return c
+ }
+ window.addEventListener('pagehide',()=>{bus.postMessage({key:uid,from:mode,close:true});bus.close()})
+ if(mode==='host'){
+ bus.onmessage=({data:m})=>{
+ if(m.from!=='guest')return
+ if(m.probe){bus.postMessage({key:m.key,from:mode,ok:true});return}
+ if(m.close)return clients.get(m.key)?.close()
+ if(!clients.has(m.key))accept(endpoint(m.key))
+ clients.get(m.key)?.receive(m.data)
+ }
+ return
+ }
+ return new Promise(resolve=>{
+ let done=false
+ const wait=setTimeout(()=>{done=true;resolve(null)},750)
+ bus.onmessage=({data:m})=>{
+ if(m.from!=='host')return
+ if(m.close)return clients.get(uid)?.close()
+ if(m.key!==uid)return
+ if(m.ok&&!done){done=true;clearTimeout(wait);resolve(endpoint(uid))}
+ else clients.get(uid)?.receive(m.data)
+ }
+ bus.postMessage({key:uid,from:mode,probe:true})
+ })
+}
+async function start(){
+ if(typeof BroadcastChannel!=='undefined'){
+ if(mode==='host')localBridge(room.secret)
+ else{
+ const bridge=await localBridge(invite.split('.')[1])
+ if(bridge){channel=bridge;listen();channel.send({secret:invite.split('.')[1]});return}
+ }
+ }
  status('Conectando…')
  const script=document.createElement('script')
  script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
@@ -140,8 +181,15 @@ function start(){
  if(mode==='host'){connected=true;status('Mesa abierta');render();return}
  if(channel)return
  const [host,secret]=invite.split('.')
- channel=peer.connect(host,{reliable:true})
+ channel=peer.connect(host,{reliable:true,serialization:'binary'})
  channel.on('open',()=>channel.send({secret}))
+ listen()
+ })
+ }
+ document.head.appendChild(script)
+ setTimeout(()=>{if(!connected)disconnected()},30000)
+}
+function listen(){
  channel.on('close',disconnected);channel.on('error',disconnected)
  channel.on('data',d=>{
  if(d.names){useNames(d.names);occupied=d.occupied;connected=true;status('En línea');if(me<1)choose()}
@@ -153,10 +201,6 @@ function start(){
  render()
  }
  })
- })
- }
- document.head.appendChild(script)
- setTimeout(()=>{if(!connected)disconnected()},22000)
 }
 function boot(){
  if(!invite)return lobby()
