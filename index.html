@@ -1,0 +1,121 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mesa de socios · Cafetería</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#233f37;background:#f7f5ee;font:16px/1.5 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:17px 5%;background:#173e34;color:white;justify-content:space-between}header select{color:#173e34}header b{font:24px Georgia}header button{background:#ffffff17;color:white;border:0}nav{padding:10px 5%;background:white;border-bottom:1px solid #dddcd3}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #cccfc6;border-radius:10px;padding:10px 13px;max-width:100%}button{cursor:pointer;font-size:14px;font-weight:600}button:hover{border-color:#b86a37;box-shadow:0 1px 4px #0001}button.on,.primary{background:#215847;color:white}button:disabled{opacity:.5}main{width:92%;max-width:1130px;margin:28px auto}h1,h2,h3,p{margin:0 0 12px}h1,h2{font:normal clamp(30px,4vw,44px)/1.12 Georgia;letter-spacing:-.7px}h2{font-size:28px}h3{font-size:17px}small,.muted{font-size:14px;color:#627369}label,.label{display:block;color:#92502a;letter-spacing:1.4px;text-transform:uppercase;font-size:11px;font-weight:750;margin:0 0 8px}article,aside,.intro{background:white;border:1px solid #e4e2d9;border-radius:18px;padding:clamp(16px,3vw,29px);margin-bottom:16px;overflow-wrap:anywhere}.intro{background:#efe5d5;border:0}.grid{display:grid;grid-template-columns:285px 1fr;gap:24px}aside{padding:12px;align-self:start}aside button{width:100%;text-align:left;border:0;display:flex;gap:12px;align-items:baseline}aside span{font-size:12px;opacity:.7}aside i{margin-left:auto}textarea,input{width:100%;font-size:16px;margin:6px 0 10px}textarea{min-height:94px;resize:vertical}ul{padding-left:20px}li{margin:8px 0}.reply{padding:12px 0;border-top:1px solid #e8e7df;white-space:pre-wrap;overflow-wrap:anywhere}.tag{display:inline-block;padding:5px 10px;border-radius:10px;background:#f6ead9;font-size:13px;color:#8d501d}.ok{color:#16513f;background:#def0e3}.spread{justify-content:space-between}summary{cursor:pointer;font-weight:600;margin:10px 0}progress{accent-color:#b46b39;width:100%;height:9px}#note{position:fixed;bottom:20px;left:5%;max-width:90%;background:#173e34;color:white;padding:13px 20px;border-radius:10px;z-index:4}#login{max-width:520px;margin:9vh auto}#status{font-size:13px}.phone{display:none}hr{border:0;border-top:1px solid #ddd;margin:19px 0}#page{min-width:0}button:focus-visible{outline:3px solid #d99c65}
+@media(max-width:760px){.grid{display:block}aside{display:none}.phone{display:block;width:100%;margin-bottom:14px}main{margin-top:16px}nav{gap:4px}nav button{padding:9px}header b{font-size:21px}.intro{padding:16px}}
+@media print{header,nav,button,.noPrint,#note{display:none!important}body{background:white;font-size:12px}article{break-inside:avoid;padding:12px}main{width:100%}}
+@media(max-width:600px){header,header .row,nav{flex-wrap:wrap}nav button{font-size:13px;padding:7px}select{max-width:100%}.grid>*{min-width:0}}.reply{overflow-wrap:anywhere}</style>
+<header><b>☕ &nbsp; Mesa de socios</b><div class="row"><span id="status"></span><span id="identity"></span></div></header>
+<div id="app"></div><div role="status" id="note" hidden></div>
+<script>
+
+const local=true
+const people=['Socio 1 · Facilita','Socio 2','Socio 3','Socio 4','Socio 5','Socio 6']
+const initial=[
+['Visión y expectativas','¿Qué queremos construir juntos?','¿Cómo sabremos en seis meses que vamos por buen camino?','¿Qué espera cada familia de las demás y qué le preocupa?','Definan una meta compartida y qué quieren cuidar como familias.'],
+['Participación','¿Qué puede asumir cada persona?','¿Mi participación será económica, operativa, administrativa o de apoyo ocasional?','¿Qué tiempo puedo comprometer, desde dónde y con qué límites?','Registren los compromisos de cada persona. Confirmen antes de contar con apoyo puntual.'],
+['Roles y autoridad','¿Quién se hace cargo de cada área?','¿Quién lleva operación, administración, compras, inventario y finanzas?','¿Quién se encarga del menú, marketing, sistemas, mantenimiento y limpieza?','Por área anoten responsable, respaldo, qué puede decidir y a quién informa.'],
+['Apertura y turnos','¿Qué horario podemos sostener?','¿Qué turnos puede cubrir cada persona? ¿Quién cubre ausencias?','¿Qué falta para abrir, quién lo resuelve y en qué fecha? ¿Cuándo haría falta contratar?','Fijen fecha tentativa, horario de prueba, responsable del turno y plan ante ausencias.'],
+['Compras e inventario','¿Cómo evitamos faltantes y desperdicios?','¿Quién compra, recibe, cuenta existencias y elige proveedores de alimentos e insumos?','¿Qué mínimos activan una compra y cómo registramos mermas y caducidades?','Definan frecuencia de conteo, reposición y autorización de compras urgentes.'],
+['Recetas y precios','¿Cómo cuidamos la calidad y el margen?','¿Quién documenta cantidades, preparación, costos y presentación?','¿Quién valida cambios de receta, menú, precios, promociones y cortesías?','Acuerden dónde estará el recetario y cuándo revisar costos y precios.'],
+['Caja y finanzas','¿Cómo sabremos dónde está el dinero?','¿Quién cierra caja, registra gastos, paga y comprueba? ¿Quién revisa las diferencias?','¿Qué reporte recibiremos y cuándo? ¿Quién da seguimiento al contador?','Definan cómo registrar las ventas, comprobar pagos y compartir el cierre mensual.'],
+['Capital e inversión','¿Cómo registramos lo que aporta cada familia?','¿Qué se aportó en dinero, equipo y gastos previos? ¿Qué porcentajes están confirmados?','Si falta capital, ¿cómo distinguiremos un préstamo de una aportación? ¿Qué pasa si alguien no puede aportar?','Anoten qué se verificará y quién prepara la relación de aportaciones.'],
+['Trabajo y utilidades','¿Cómo reconoceremos el trabajo de cada uno?','¿Cómo registraremos el tiempo de cada persona antes y después de abrir y el trabajo administrativo?','¿Cuándo revisaremos las compensaciones? ¿Cómo manejaremos pérdidas, reservas, reinversión y reparto?','Distingan pago por trabajo de reparto por inversión. Fijen fecha para revisar los números.'],
+['Decisiones','¿Qué puede decidir cada responsable?','¿Qué puede resolver, qué debe avisar y qué necesita aprobación? ¿Hasta qué monto?','¿Cuándo se vota por persona o familia? ¿Qué requiere mayoría o unanimidad? ¿Qué pasa si hay empate o silencio?','Prueben la regla con una compra urgente, un nuevo proveedor y un crédito.'],
+['Comunicación y reglas','¿Cómo cuidaremos la relación entre familias?','¿Qué comunicamos en WhatsApp, qué se documenta y cuándo nos reunimos?','¿Qué reglas aplican a consumos, familiares, llaves y equipo? ¿Cómo abordaremos desacuerdos, incumplimientos o salidas?','Definan canales, tiempos de respuesta y cómo hablar directamente de una diferencia.'],
+['Cierre y seguimiento','¿Con qué nos comprometemos hoy?','¿Qué quedó pendiente y qué necesitamos para abrir?','¿Qué revisaremos a los 30, 60 y 90 días? ¿Cuándo será la siguiente junta?','Escriban cada tarea con responsable, fecha y resultado esperado.']]
+const $=s=>document.getElementById(s),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let me=0,events=[],topic=0,view=0,draft={},timer,busy=false,ready=false
+
+const topics=()=>initial.concat(events.filter(e=>e.kind==='topic').map(e=>[e.msg,'¿Qué necesitamos resolver?','¿Qué opciones tenemos?','¿Qué impacto tendría para las familias y la operación?','Definan el acuerdo, quién lo llevará a cabo y cuándo lo revisarán.']))
+const last=(k,t,u,arr=events)=>arr.findLast(e=>e.kind===k&&(t==null||t===e.topic)&&(u==null||e.user===u))
+const date=e=>new Date(e.at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})
+const current=()=>last('focus')?.topic??0
+function note(s){$('note').hidden=false;$('note').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('note').hidden=true,5500)}
+
+
+
+async function sync(kind='read',msg='',rev=0){
+ if(busy){if(kind==='read')return;await new Promise(r=>setTimeout(r,150));return sync(kind,msg,rev)}
+ busy=true
+ let data={kind,msg,topic,rev},old=events.length
+ try{
+
+ events=JSON.parse(localStorage.mesaDemoV1||'[]')
+ if(kind!=='read'){
+ if(['vote','proposal'].includes(kind)&&(last('proposal',topic)?.id||0)!==rev)throw Error('Revisa la última propuesta.')
+ events.push({...data,id:events.length+1,at:Date.now(),user:me})
+ localStorage.mesaDemoV1=JSON.stringify(events)
+ }
+
+
+
+
+
+
+
+ if(!ready)topic=current()
+ $('status').textContent='Demo local'
+ if(kind==='answer'||kind==='proposal')delete draft[kind+topic]
+ if(!ready||old!==events.length||kind!=='read')render()
+ ready=true
+ if(kind!=='read')note('Guardado en este navegador')
+ }catch(e){$('status').textContent='Error al guardar';if(!ready)render();note(e.name==='Error'?e.message:'Revisa el almacenamiento del navegador.')}
+ finally{busy=false}
+}
+function send(k,r=0){
+ let msg=$(k).value.trim()
+ if(!msg)return note('Escribe algo antes de guardar.')
+ if(k==='proposal'&&r&&!confirm('Se abrirá una nueva versión sin votos. La anterior quedará en el historial. ¿Continuar?'))return
+ sync(k,msg,r)
+}
+function go(t,v=0){topic=t;view=v;render();window.scrollTo(0,0)}
+function ask(k){let s=prompt(k==='topic'?'Nombre del nuevo tema':'Nombre de la siguiente reunión. Se conservarán los acuerdos y el historial.');if(s?.trim())sync(k,s.trim().slice(0,100))}
+function votes(p){
+ let end=events.find(e=>e.id>p.id&&e.kind==='proposal'&&e.topic===p.topic)?.id||Infinity
+ let arr=events.filter(e=>e.id>p.id&&e.id<end&&e.topic===p.topic&&e.kind==='vote')
+ return people.map((n,i)=>last('vote',p.topic,i,arr)?.msg||'Sin votar')
+}
+function agreed(p){return votes(p).every(x=>x==='Apruebo')}
+function tag(p){if(!p)return '<span class="tag">Por conversar</span>';let v=votes(p),count=v.filter(x=>x==='Apruebo').length;return '<span class="tag '+(count===6?'ok':'')+'">'+(count===6?'Aprobado por los seis':(v.includes('Pido cambios')?'En revisión':'Propuesta')+' · '+count+'/6 a favor')+'</span>'}
+function box(p,active=false){
+ let v=votes(p)
+ return tag(p)+'<div class="reply">'+esc(p.msg)+'</div><small>Versión '+p.id+' · '+date(p)+'</small><p>'+people.map((n,i)=>'<small>'+n+' · '+v[i]+'</small>').join(' &nbsp; ')+'</p>'+(active&&!agreed(p)?'<h3>Tu voto sobre esta versión</h3><div class="row">'+['Apruebo','Pido cambios','Me abstengo'].map(x=>'<button class="'+(x===v[me]?'on':'')+'" onclick="sync(\'vote\',\''+x+'\','+p.id+')">'+x+'</button>').join('')+'</div><small>Si pides cambios, explica tu propuesta en tu respuesta.</small>':'')
+}
+function field(k,value,hint,label,rev=0){
+ let d=draft[k+topic],stale=d&&d.rev!==rev
+ return (stale?'<p>Tu borrador corresponde a otra versión. Revisa el texto actual y copia tus cambios antes de <button onclick="delete draft[\''+k+topic+'\'];render()">Descartar borrador</button></p>':'')+'<textarea maxlength="3000" id="'+k+'" aria-label="'+label+'" placeholder="'+hint+'" oninput="draft[\''+k+topic+'\']={msg:this.value,rev:'+rev+'}">'+esc(d?.msg??value)+'</textarea><button class="primary" '+(stale?'disabled':'')+' onclick="send(\''+k+'\','+rev+')">'+label+'</button>'
+}
+function render(){
+ let id=document.activeElement.id,pos=document.activeElement.selectionStart,end=document.activeElement.selectionEnd,opened=[...document.querySelectorAll('details[open]')].map(x=>x.id)
+ let ts=topics(),t=ts[topic],p=last('proposal',topic),a=last('answer',topic,me),admin=me===0,count=ts.filter((_,i)=>{let x=last('proposal',i);return x&&agreed(x)}).length
+ $('identity').innerHTML='<select aria-label="Participante" onchange="me=+this.value;draft={};render()">'+people.map((n,i)=>'<option '+(me===i?'selected':'')+' value="'+i+'">'+n+'</option>').join('')+'</select>'
+ let html='<nav>'+['Junta','Modelo y acuerdos','Historial'].map((s,i)=>'<button class="'+(view===i?'on':'')+'" onclick="go(topic,'+i+')">'+s+'</button>').join('')+'</nav><main><div class="row spread"><label>'+esc(last('meeting')?.msg||'Junta inicial · Bases de la sociedad')+'</label><small>'+count+' de '+ts.length+' temas aprobados</small></div><progress value="'+count+'" max="'+ts.length+'"></progress><p></p>'
+ if(local)html+='<p class="tag noPrint">Demostración en una sola pantalla. Usa datos ficticios. Cambia de persona arriba para registrar cada intervención. Sin verificación de identidad ni conexión entre dispositivos.</p>'
+ if(view===0){
+ let list=ts.map((x,i)=>'<button class="'+(topic===i?'on':'')+'" onclick="go('+i+')"><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(x[0])+'<i>'+(i===current()?'●':'')+'</i></button>').join('')
+ html+='<div class="row spread"><button onclick="go(current())">● En mesa · '+esc(ts[current()][0])+'</button>'+(admin?'<button onclick="sync(\'focus\',\'Tema en mesa\')">Marcar este tema para todos</button>':'')+'</div><p></p><select class="phone" aria-label="Tema" onchange="go(+this.value)">'+ts.map((x,i)=>'<option value="'+i+'" '+(i===topic?'selected':'')+'>'+(i+1)+' · '+esc(x[0])+'</option>').join('')+'</select><div class="grid"><aside>'+list+'</aside><div id="page">'
+ html+='<section class="intro"><label>'+(topic+1)+' / '+ts.length+' · '+esc(t[0])+'</label><h1>'+esc(t[1])+'</h1><ul><li>'+esc(t[2])+'</li><li>'+esc(t[3])+'</li></ul><b>'+esc(t[4])+'</b></section>'
+ let replies=people.map((n,i)=>last('answer',topic,i)).filter(Boolean)
+ html+='<article><h2>Tu respuesta</h2><small>Visible para quien use este navegador.</small>'+field('answer',a?.msg||'','Escribe tu opinión, límites o propuesta…',a?'Actualizar respuesta':'Guardar respuesta')+'<hr><h3>Respuestas · '+replies.length+'/6</h3>'+replies.map(e=>'<div class="reply"><b>'+people[e.user]+'</b> · <small>'+date(e)+'</small><br>'+esc(e.msg)+'</div>').join('')+'</article>'
+ html+='<article><h2>Acuerdo de la mesa</h2><p class="muted">El acuerdo queda aprobado con seis votos a favor. Una nueva versión necesita nuevos votos.</p>'+(p?box(p,true):'<p>Aún no hay propuesta. Quien facilita puede redactarla después de escuchar a todos.</p>')+(admin?'<details id="editor'+topic+'" '+(!p?'open':'')+'><summary>'+(p?'Proponer otra versión':'Redactar propuesta')+'</summary>'+field('proposal',p?.msg||'','Qué acordamos · Responsable y respaldo · Límites · Fecha de revisión','Publicar para votar',p?.id||0)+'</details>':'')+'</article><div class="row spread"><button onclick="go('+Math.max(0,topic-1)+')">← Anterior</button><button class="primary" onclick="'+(topic===ts.length-1?'go(topic,1)':'go('+(topic+1)+')')+'">'+(topic===ts.length-1?'Ver acuerdos':'Siguiente →')+'</button></div></div></div>'
+ }else{
+ html+='<div class="row spread"><h1>'+(view===1?'Modelo de trabajo':'Historial de la mesa')+'</h1><div class="row"><button onclick="print()">Imprimir / PDF</button><button onclick="download()">Exportar JSON</button></div></div>'
+ if(view===1){
+ html+='<p>El último acuerdo aprobado sigue vigente mientras se discute una nueva propuesta.</p>'
+ ts.forEach((x,i)=>{
+ let all=events.filter(e=>e.topic===i&&e.kind==='proposal'),latest=all.at(-1),valid=all.findLast(agreed)
+ html+='<article><div class="row spread"><h2>'+(i+1)+'. '+esc(x[0])+'</h2><button onclick="go('+i+')">Revisar tema</button></div>'+(valid?box(valid):'<p>Sin acuerdo aprobado.</p>')+(latest&&latest!==valid?box(latest):'')+'</article>'
+ })
+ }else{
+ html+='<p>Registro de intervenciones desde la primera reunión. Horario de Monterrey.</p><article>'+([...events].reverse().map(e=>'<div class="reply"><small>'+date(e)+' · '+people[e.user]+' · '+({meeting:'Nueva reunión',topic:'Nuevo tema',answer:'Respuesta',proposal:'Propuesta #'+e.id,vote:'Voto',focus:'En mesa'})[e.kind]+'</small><br><b>'+esc(['meeting','topic'].includes(e.kind)?'':ts[e.topic][0])+'</b> '+esc(e.msg)+'</div>').join('')||'Todavía no hay intervenciones.')+'</article>'
+ }
+ }
+ $('app').innerHTML=html+(admin?'<hr><div class="row"><button onclick="ask(\'topic\')">+ Agregar tema</button><button onclick="ask(\'meeting\')">+ Registrar nueva junta</button></div>':'')+'</main>'
+ for(let name of opened)if($(name))$(name).open=true
+ if(id&&$(id)?.setSelectionRange){$(id).focus({preventScroll:true});$(id).setSelectionRange(pos,end)}
+}
+function download(){
+ let a=document.createElement('a');a.download='Mesa-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({people,topics:topics(),events},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+sync()
+</script></html>
