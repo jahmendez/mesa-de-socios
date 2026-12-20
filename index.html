@@ -9,7 +9,7 @@
 <script>
 
 const local=true
-const people=['Socio 1 · Facilita','Socio 2','Socio 3','Socio 4','Socio 5','Socio 6']
+let people=['Socio 1 · Facilita','Socio 2','Socio 3','Socio 4','Socio 5','Socio 6']
 const initial=[
 ['Visión y expectativas','¿Qué queremos construir juntos?','¿Cómo sabremos en seis meses que vamos por buen camino?','¿Qué espera cada familia de las demás y qué le preocupa?','Definan una meta compartida y qué quieren cuidar como familias.'],
 ['Participación','¿Qué puede asumir cada persona?','¿Mi participación será económica, operativa, administrativa o de apoyo ocasional?','¿Qué tiempo puedo comprometer, desde dónde y con qué límites?','Registren los compromisos de cada persona. Confirmen antes de contar con apoyo puntual.'],
@@ -34,34 +34,6 @@ function note(s){$('note').hidden=false;$('note').textContent=s;clearTimeout(tim
 
 
 
-async function sync(kind='read',msg='',rev=0){
- if(busy){if(kind==='read')return;await new Promise(r=>setTimeout(r,150));return sync(kind,msg,rev)}
- busy=true
- let data={kind,msg,topic,rev},old=events.length
- try{
-
- events=JSON.parse(localStorage.mesaDemoV1||'[]')
- if(kind!=='read'){
- if(['vote','proposal'].includes(kind)&&(last('proposal',topic)?.id||0)!==rev)throw Error('Revisa la última propuesta.')
- events.push({...data,id:events.length+1,at:Date.now(),user:me})
- localStorage.mesaDemoV1=JSON.stringify(events)
- }
-
-
-
-
-
-
-
- if(!ready)topic=current()
- $('status').textContent='Demo local'
- if(kind==='answer'||kind==='proposal')delete draft[kind+topic]
- if(!ready||old!==events.length||kind!=='read')render()
- ready=true
- if(kind!=='read')note('Guardado en este navegador')
- }catch(e){$('status').textContent='Error al guardar';if(!ready)render();note(e.name==='Error'?e.message:'Revisa el almacenamiento del navegador.')}
- finally{busy=false}
-}
 function send(k,r=0){
  let msg=$(k).value.trim()
  if(!msg)return note('Escribe algo antes de guardar.')
@@ -88,15 +60,17 @@ function field(k,value,hint,label,rev=0){
 function render(){
  let id=document.activeElement.id,pos=document.activeElement.selectionStart,end=document.activeElement.selectionEnd,opened=[...document.querySelectorAll('details[open]')].map(x=>x.id)
  let ts=topics(),t=ts[topic],p=last('proposal',topic),a=last('answer',topic,me),admin=me===0,count=ts.filter((_,i)=>{let x=last('proposal',i);return x&&agreed(x)}).length
- $('identity').innerHTML='<select aria-label="Participante" onchange="me=+this.value;draft={};render()">'+people.map((n,i)=>'<option '+(me===i?'selected':'')+' value="'+i+'">'+n+'</option>').join('')+'</select>'
+ $('identity').innerHTML=mode==='demo'?'<select aria-label="Participante" onchange="me=+this.value;draft={};render()">'+people.map((n,i)=>'<option '+(me===i?'selected':'')+' value="'+i+'">'+n+'</option>').join('')+'</select>':'<b style="font:inherit">'+people[me]+'</b>'+(admin?'':' <button onclick="leave()">Cambiar</button>')
  let html='<nav>'+['Junta','Modelo y acuerdos','Historial'].map((s,i)=>'<button class="'+(view===i?'on':'')+'" onclick="go(topic,'+i+')">'+s+'</button>').join('')+'</nav><main><div class="row spread"><label>'+esc(last('meeting')?.msg||'Junta inicial · Bases de la sociedad')+'</label><small>'+count+' de '+ts.length+' temas aprobados</small></div><progress value="'+count+'" max="'+ts.length+'"></progress><p></p>'
- if(local)html+='<p class="tag noPrint">Demostración en una sola pantalla. Usa datos ficticios. Cambia de persona arriba para registrar cada intervención. Sin verificación de identidad ni conexión entre dispositivos.</p>'
+ html+=info()
  if(view===0){
  let list=ts.map((x,i)=>'<button class="'+(topic===i?'on':'')+'" onclick="go('+i+')"><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(x[0])+'<i>'+(i===current()?'●':'')+'</i></button>').join('')
  html+='<div class="row spread"><button onclick="go(current())">● En mesa · '+esc(ts[current()][0])+'</button>'+(admin?'<button onclick="sync(\'focus\',\'Tema en mesa\')">Marcar este tema para todos</button>':'')+'</div><p></p><select class="phone" aria-label="Tema" onchange="go(+this.value)">'+ts.map((x,i)=>'<option value="'+i+'" '+(i===topic?'selected':'')+'>'+(i+1)+' · '+esc(x[0])+'</option>').join('')+'</select><div class="grid"><aside>'+list+'</aside><div id="page">'
  html+='<section class="intro"><label>'+(topic+1)+' / '+ts.length+' · '+esc(t[0])+'</label><h1>'+esc(t[1])+'</h1><ul><li>'+esc(t[2])+'</li><li>'+esc(t[3])+'</li></ul><b>'+esc(t[4])+'</b></section>'
  let replies=people.map((n,i)=>last('answer',topic,i)).filter(Boolean)
- html+='<article><h2>Tu respuesta</h2><small>Visible para quien use este navegador.</small>'+field('answer',a?.msg||'','Escribe tu opinión, límites o propuesta…',a?'Actualizar respuesta':'Guardar respuesta')+'<hr><h3>Respuestas · '+replies.length+'/6</h3>'+replies.map(e=>'<div class="reply"><b>'+people[e.user]+'</b> · <small>'+date(e)+'</small><br>'+esc(e.msg)+'</div>').join('')+'</article>'
+ html+='<article><h2>Tu respuesta</h2><small>Escribe qué propones y por qué. Puedes actualizar tu aportación.</small>'+field('answer',a?.msg||'','Escribe tu opinión, límites o propuesta…',a?'Actualizar respuesta':'Guardar respuesta')+'<hr><h3>Respuestas · '+replies.length+'/6</h3>'+replies.map(e=>'<div class="reply"><b>'+people[e.user]+'</b> · <small>'+date(e)+'</small><br>'+esc(e.msg)+(admin?'<p><button onclick="merge('+e.user+')">Añadir al borrador</button></p>':'')+'</div>').join('')+'</article>'
+ let comments=events.filter(e=>e.topic===topic&&e.kind==='comment')
+ html+='<article><h2>Conversación</h2>'+comments.map(e=>'<div class="reply"><b>'+people[e.user]+'</b> · <small>'+date(e)+'</small><br>'+esc(e.msg)+'</div>').join('')+field('comment','','Pregunta, comenta o sugiere un cambio…','Comentar')+'</article>'
  html+='<article><h2>Acuerdo de la mesa</h2><p class="muted">El acuerdo queda aprobado con seis votos a favor. Una nueva versión necesita nuevos votos.</p>'+(p?box(p,true):'<p>Aún no hay propuesta. Quien facilita puede redactarla después de escuchar a todos.</p>')+(admin?'<details id="editor'+topic+'" '+(!p?'open':'')+'><summary>'+(p?'Proponer otra versión':'Redactar propuesta')+'</summary>'+field('proposal',p?.msg||'','Qué acordamos · Responsable y respaldo · Límites · Fecha de revisión','Publicar para votar',p?.id||0)+'</details>':'')+'</article><div class="row spread"><button onclick="go('+Math.max(0,topic-1)+')">← Anterior</button><button class="primary" onclick="'+(topic===ts.length-1?'go(topic,1)':'go('+(topic+1)+')')+'">'+(topic===ts.length-1?'Ver acuerdos':'Siguiente →')+'</button></div></div></div>'
  }else{
  html+='<div class="row spread"><h1>'+(view===1?'Modelo de trabajo':'Historial de la mesa')+'</h1><div class="row"><button onclick="print()">Imprimir / PDF</button><button onclick="download()">Exportar JSON</button></div></div>'
@@ -107,7 +81,7 @@ function render(){
  html+='<article><div class="row spread"><h2>'+(i+1)+'. '+esc(x[0])+'</h2><button onclick="go('+i+')">Revisar tema</button></div>'+(valid?box(valid):'<p>Sin acuerdo aprobado.</p>')+(latest&&latest!==valid?box(latest):'')+'</article>'
  })
  }else{
- html+='<p>Registro de intervenciones desde la primera reunión. Horario de Monterrey.</p><article>'+([...events].reverse().map(e=>'<div class="reply"><small>'+date(e)+' · '+people[e.user]+' · '+({meeting:'Nueva reunión',topic:'Nuevo tema',answer:'Respuesta',proposal:'Propuesta #'+e.id,vote:'Voto',focus:'En mesa'})[e.kind]+'</small><br><b>'+esc(['meeting','topic'].includes(e.kind)?'':ts[e.topic][0])+'</b> '+esc(e.msg)+'</div>').join('')||'Todavía no hay intervenciones.')+'</article>'
+ html+='<p>Registro de intervenciones desde la primera reunión. Hora local.</p><article>'+([...events].reverse().map(e=>'<div class="reply"><small>'+date(e)+' · '+people[e.user]+' · '+({comment:'Comentario',meeting:'Nueva reunión',topic:'Nuevo tema',answer:'Respuesta',proposal:'Propuesta #'+e.id,vote:'Voto',focus:'En mesa'})[e.kind]+'</small><br><b>'+esc(['meeting','topic'].includes(e.kind)?'':ts[e.topic][0])+'</b> '+esc(e.msg)+'</div>').join('')||'Todavía no hay intervenciones.')+'</article>'
  }
  }
  $('app').innerHTML=html+(admin?'<hr><div class="row"><button onclick="ask(\'topic\')">+ Agregar tema</button><button onclick="ask(\'meeting\')">+ Registrar nueva junta</button></div>':'')+'</main>'
@@ -115,7 +89,6 @@ function render(){
  if(id&&$(id)?.setSelectionRange){$(id).focus({preventScroll:true});$(id).setSelectionRange(pos,end)}
 }
 function download(){
- let a=document.createElement('a');a.download='Mesa-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({people,topics:topics(),events},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.download='Mesa-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({people:mode==='demo'?people:raw,topics:topics(),events},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-sync()
-</script></html>
+</script><script src="mesa.js"></script><script>boot()</script></html>
