@@ -1,9 +1,9 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mesa de socios · Cafetería</title>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mesa de socios · Cafetería</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#233f37;background:#f7f5ee;font:16px/1.5 system-ui,sans-serif}header,nav,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{padding:17px 5%;background:#173e34;color:white;justify-content:space-between}header select{color:#173e34}header b{font:24px Georgia}header button{background:#ffffff17;color:white;border:0}nav{padding:10px 5%;background:white;border-bottom:1px solid #dddcd3}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #cccfc6;border-radius:10px;padding:10px 13px;max-width:100%}button{cursor:pointer;font-size:14px;font-weight:600}button:hover{border-color:#b86a37;box-shadow:0 1px 4px #0001}button.on,.primary{background:#215847;color:white}button:disabled{opacity:.5}main{width:92%;max-width:1130px;margin:28px auto}h1,h2,h3,p{margin:0 0 12px}h1,h2{font:normal clamp(30px,4vw,44px)/1.12 Georgia;letter-spacing:-.7px}h2{font-size:28px}h3{font-size:17px}small,.muted{font-size:14px;color:#627369}label,.label{display:block;color:#92502a;letter-spacing:1.4px;text-transform:uppercase;font-size:11px;font-weight:750;margin:0 0 8px}article,aside,.intro{background:white;border:1px solid #e4e2d9;border-radius:18px;padding:clamp(16px,3vw,29px);margin-bottom:16px;overflow-wrap:anywhere}.intro{background:#efe5d5;border:0}.grid{display:grid;grid-template-columns:285px 1fr;gap:24px}aside{padding:12px;align-self:start}aside button{width:100%;text-align:left;border:0;display:flex;gap:12px;align-items:baseline}aside span{font-size:12px;opacity:.7}aside i{margin-left:auto}textarea,input{width:100%;font-size:16px;margin:6px 0 10px}textarea{min-height:94px;resize:vertical}ul{padding-left:20px}li{margin:8px 0}.reply{padding:12px 0;border-top:1px solid #e8e7df;white-space:pre-wrap;overflow-wrap:anywhere}.tag{display:inline-block;padding:5px 10px;border-radius:10px;background:#f6ead9;font-size:13px;color:#8d501d}.ok{color:#16513f;background:#def0e3}.spread{justify-content:space-between}summary{cursor:pointer;font-weight:600;margin:10px 0}progress{accent-color:#b46b39;width:100%;height:9px}#note{position:fixed;bottom:20px;left:5%;max-width:90%;background:#173e34;color:white;padding:13px 20px;border-radius:10px;z-index:4}#login{max-width:520px;margin:9vh auto}#status{font-size:13px}.phone{display:none}hr{border:0;border-top:1px solid #ddd;margin:19px 0}#page{min-width:0}button:focus-visible{outline:3px solid #d99c65}
 @media(max-width:760px){.grid{display:block}aside{display:none}.phone{display:block;width:100%;margin-bottom:14px}main{margin-top:16px}nav{gap:4px}nav button{padding:9px}header b{font-size:21px}.intro{padding:16px}}
 @media print{header,nav,button,.noPrint,#note{display:none!important}body{background:white;font-size:12px}article{break-inside:avoid;padding:12px}main{width:100%}}
-@media(max-width:600px){header,header .row,nav{flex-wrap:wrap}nav button{font-size:13px;padding:7px}select{max-width:100%}.grid>*{min-width:0}}.reply{overflow-wrap:anywhere}</style>
+@media(max-width:600px){header,header .row,nav{flex-wrap:wrap}nav button{font-size:13px;padding:7px}select{max-width:100%}.grid>*{min-width:0}}.reply{overflow-wrap:anywhere}#login{max-width:510px;margin:10vh auto}#login article{padding:clamp(22px,5vw,42px);box-shadow:0 15px 50px #173e340d}#login label,label{font-size:14px}#login select{padding:15px;font-size:17px}#login p{margin:18px 0}#login small{display:block}#login h1{font-size:38px}body{font-size:16px}header b{font-size:22px}</style>
 <header><b>☕ &nbsp; Mesa de socios</b><div class="row"><span id="status"></span><span id="identity"></span></div></header>
 <div id="app"></div><div role="status" id="note" hidden></div>
 <script>
@@ -60,7 +60,7 @@ function field(k,value,hint,label,rev=0){
 function render(){
  let id=document.activeElement.id,pos=document.activeElement.selectionStart,end=document.activeElement.selectionEnd,opened=[...document.querySelectorAll('details[open]')].map(x=>x.id)
  let ts=topics(),t=ts[topic],p=last('proposal',topic),a=last('answer',topic,me),admin=me===0,count=ts.filter((_,i)=>{let x=last('proposal',i);return x&&agreed(x)}).length
- $('identity').innerHTML=mode==='demo'?'<select aria-label="Participante" onchange="me=+this.value;draft={};render()">'+people.map((n,i)=>'<option '+(me===i?'selected':'')+' value="'+i+'">'+n+'</option>').join('')+'</select>':'<b style="font:inherit">'+people[me]+'</b>'+(admin?'':' <button onclick="leave()">Cambiar</button>')
+ $('identity').innerHTML=mode==='demo'?'<select aria-label="Participante" onchange="me=+this.value;draft={};render()">'+people.map((n,i)=>'<option '+(me===i?'selected':'')+' value="'+i+'">'+n+'</option>').join('')+'</select>':'<b style="font:inherit">'+people[me]+'</b>'+' <button onclick="leave()">Cambiar</button>'
  let html='<nav>'+['Junta','Modelo y acuerdos','Historial'].map((s,i)=>'<button class="'+(view===i?'on':'')+'" onclick="go(topic,'+i+')">'+s+'</button>').join('')+'</nav><main><div class="row spread"><label>'+esc(last('meeting')?.msg||'Junta inicial · Bases de la sociedad')+'</label><small>'+count+' de '+ts.length+' temas aprobados</small></div><progress value="'+count+'" max="'+ts.length+'"></progress><p></p>'
  html+=info()
  if(view===0){
@@ -71,7 +71,7 @@ function render(){
  html+='<article><h2>Tu respuesta</h2><small>Escribe qué propones y por qué. Puedes actualizar tu aportación.</small>'+field('answer',a?.msg||'','Escribe tu opinión, límites o propuesta…',a?'Actualizar respuesta':'Guardar respuesta')+'<hr><h3>Respuestas · '+replies.length+'/6</h3>'+replies.map(e=>'<div class="reply"><b>'+people[e.user]+'</b> · <small>'+date(e)+'</small><br>'+esc(e.msg)+(admin?'<p><button onclick="merge('+e.user+')">Añadir al borrador</button></p>':'')+'</div>').join('')+'</article>'
  let comments=events.filter(e=>e.topic===topic&&e.kind==='comment')
  html+='<article><h2>Conversación</h2>'+comments.map(e=>'<div class="reply"><b>'+people[e.user]+'</b> · <small>'+date(e)+'</small><br>'+esc(e.msg)+'</div>').join('')+field('comment','','Pregunta, comenta o sugiere un cambio…','Comentar')+'</article>'
- html+='<article><h2>Acuerdo de la mesa</h2><p class="muted">El acuerdo queda aprobado con seis votos a favor. Una nueva versión necesita nuevos votos.</p>'+(p?box(p,true):'<p>Aún no hay propuesta. Quien facilita puede redactarla después de escuchar a todos.</p>')+(admin?'<details id="editor'+topic+'" '+(!p?'open':'')+'><summary>'+(p?'Proponer otra versión':'Redactar propuesta')+'</summary>'+field('proposal',p?.msg||'','Qué acordamos · Responsable y respaldo · Límites · Fecha de revisión','Publicar para votar',p?.id||0)+'</details>':'')+'</article><div class="row spread"><button onclick="go('+Math.max(0,topic-1)+')">← Anterior</button><button class="primary" onclick="'+(topic===ts.length-1?'go(topic,1)':'go('+(topic+1)+')')+'">'+(topic===ts.length-1?'Ver acuerdos':'Siguiente →')+'</button></div></div></div>'
+ html+='<article><h2>Acuerdo de la mesa</h2><p class="muted">El acuerdo queda aprobado con seis votos a favor. Una nueva versión necesita nuevos votos.</p>'+(p?box(p,true):'<p>Aún no hay propuesta. Quien facilita puede redactarla después de escuchar a todos.</p>')+(admin?'<details id="editor'+topic+'" '+(!p?'open':'')+'><summary>'+(p?'Proponer otra versión':'Redactar propuesta')+'</summary>'+field('proposal',p?.msg||'','Qué acordamos · Responsable y respaldo · Límites · Fecha de revisión','Publicar para votar',p?.id||0)+'</details>':'')+'</article><div class="row spread"><button onclick="go('+Math.max(0,topic-1)+')">Anterior</button><button class="primary" onclick="'+(topic===ts.length-1?'go(topic,1)':'go('+(topic+1)+')')+'">'+(topic===ts.length-1?'Ver acuerdos':'Siguiente')+'</button></div></div></div>'
  }else{
  html+='<div class="row spread"><h1>'+(view===1?'Modelo de trabajo':'Historial de la mesa')+'</h1><div class="row"><button onclick="print()">Imprimir / PDF</button><button onclick="download()">Exportar JSON</button></div></div>'
  if(view===1){
@@ -91,4 +91,66 @@ function render(){
 function download(){
  let a=document.createElement('a');a.download='Mesa-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({people:mode==='demo'?people:raw,topics:topics(),events},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-</script><script src="mesa.js?v=4"></script><script>boot()</script></html>
+</script><script>let raw=[],occupied=[],mode='cloud',session=sessionStorage.mesaNubeV1||(sessionStorage.mesaNubeV1=Array.from(crypto.getRandomValues(new Uint32Array(5))).join('-')),secret=new URLSearchParams(location.hash.slice(1)).get('mesa'),total=-1
+function info(){return '<p class="tag">Mesa compartida · '+occupied.length+'/6 presentes · Visible para la mesa</p>'}
+function panel(title,body){$('identity').innerHTML='';$('app').innerHTML='<main id="login"><article><label>Mesa de socios</label><h1>'+title+'</h1>'+body+'</article></main>'}
+function choose(){
+ panel('¿Quién eres?', '<p>Elige tu nombre para compartir tu perspectiva. Los perfiles en uso se liberan al pulsar Cambiar o después de dos minutos de inactividad.</p><label for="who">Tu nombre</label><select id="who" style="width:100%;margin-bottom:16px" onchange="if(this.value)selectPerson(+this.value)"><option value="">Selecciona tu nombre</option>'+people.map((n,i)=>'<option value="'+i+'" '+(occupied.includes(i)?'disabled':'')+'>'+n+(occupied.includes(i)?' · En uso':'')+'</option>').join('')+'</select><small>La selección se basa en la confianza. No verifica tu identidad.</small>')
+}
+
+function selectPerson(i){sync('join','',i)}
+function leave(){sync('leave')}
+function merge(i){
+ const a=last('answer',topic,i),box=$('proposal')
+ if(!box||!a)return
+ let line=(mode==='demo'?people:raw)[i]+': '+a.msg
+ if(box.value.includes(line))return note('La aportación ya está en el borrador.')
+ let value=[box.value,line].filter(Boolean).join('\n\n')
+ if(value.length>3000)return note('Resume el borrador antes de añadir más texto.')
+ $('editor'+topic).open=true;box.value=value;box.dispatchEvent(new Event('input'));box.focus()
+}
+
+async function sync(kind='read',msg='',rev=0){
+ if(busy){if(kind!=='read')note('Actualizando la mesa. Intenta de nuevo.');return}
+ busy=true
+ let t=topic
+ try{
+ const res=await fetch('https://delpvoiyfljrzzywqkzk.supabase.co/rest/v1/rpc/mesa',{method:'POST',headers:{apikey:'sb_publishable_BTPpMJfHPMRSMl8SNS6C3Q_n57BwBZE','Content-Type':'application/json'},body:JSON.stringify({invitacion:secret,sesion:session,accion:kind,tema:t,version:rev,mensaje:msg,conocidos:events.length}),signal:AbortSignal.timeout(15000)})
+ const d=await res.json()
+ if(d?.error==='invitacion'){panel('Invitación no válida','Pide a quien organiza el nuevo enlace completo de esta mesa.');clearInterval(poll);return}
+ if(!res.ok){statusError(res.status);return}
+ if(d.error){note(d.error);return}
+ if(!d.events)d.events=events;const moved=me!==d.user,changed=events.length!==d.events.length||occupied.join()!=d.occupied.join()||moved||!ready
+ raw=d.names;people=raw.map(esc);occupied=d.occupied;events=d.events;me=d.user
+ if(moved){draft={};view=0;topic=current()}
+ $('status').textContent='En línea'
+ if(kind!=='read'){delete draft[kind+t];if(!['join','leave'].includes(kind))note('Compartido con la mesa')}
+ if(changed||kind!=='read'){if(me<0)choose();else render()}
+ ready=true
+ }catch{$('status').textContent='Sin conexión';if(!ready)panel('Reconectando…','Comprueba tu conexión a internet. Volveremos a intentarlo automáticamente.');else if(kind!=='read')note('Comprueba el historial y vuelve a intentar.')}
+ finally{busy=false}
+}
+
+function archive(){
+ try{if(localStorage['mesa.host.v2'])$('login').insertAdjacentHTML('beforeend','<button onclick="backup()">Descargar historial local anterior</button>')}catch{}
+}
+function backup(){
+ let old=JSON.parse(localStorage['mesa.host.v2'])
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({names:old.names,events:old.events})],{type:'application/json'}));a.download='Historial-anterior.json';a.click()
+}
+let poll
+function statusError(code){
+ $('status').textContent='Servicio temporalmente no disponible ('+code+')'
+ if(!ready)panel('No se pudo abrir la mesa','Reintentando la conexión con el servidor. Código '+code+'.')
+}
+function boot(){
+ me=-1
+ if(secret&&!/^[a-f0-9]{64}$/.test(secret)){panel('Enlace anterior','Esta invitación corresponde a otra versión o está incompleta. Pide a quien organiza el nuevo enlace de la mesa compartida.');archive();return}
+ if(!secret){panel('Mesa de socios','<p>Para participar, abre el enlace privado de la reunión que recibiste de quien organiza.</p><p class="muted">Puedes entrar desde tu celular con Wi-Fi o datos móviles.</p>');archive();return}
+ panel('Abriendo la mesa…','Consultando la invitación.')
+ sync()
+ poll=setInterval(()=>{if(!document.hidden)sync()},5000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+}
+</script><script>boot()</script></html>
+
