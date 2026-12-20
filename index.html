@@ -91,4 +91,4 @@ function render(){
 function download(){
  let a=document.createElement('a');a.download='Mesa-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({people:mode==='demo'?people:raw,topics:topics(),events},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-</script><script src="mesa.js"></script><script>boot()</script></html>
+</script><script src="mesa.js?v=4"></script><script>boot()</script></html>

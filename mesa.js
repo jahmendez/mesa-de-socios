@@ -1,6 +1,6 @@
 // La lista y el historial se conservan en el navegador anfitrión.
 let mode='lobby', peer, room, channel, seats=new Map(), pending=null, occupied=[], raw=[], connected=false
-const path=location.origin+location.pathname
+const path=location.origin+location.pathname+'?v=4'
 const cache='mesa.host.v2'
 const sample=fragmentTest()
 function fragmentTest(){return location.hash==='#prueba'}
@@ -15,7 +15,7 @@ if(fragment.has('crear')){
 }
 function panel(title,body){
  $('identity').innerHTML=''
- $('app').innerHTML='<main id="login"><article><label>Mesa de socios · 06 participantes</label><h1>'+title+'</h1>'+body+'</article></main>'
+ $('app').innerHTML='<main id="login"><article><label>Mesa de socios · 6 perfiles</label><h1>'+title+'</h1>'+body+'</article></main>'
 }
 function lobby(){
  if(sample)defaults='Uno, Dos, Tres, Cuatro, Cinco, Seis'
@@ -174,7 +174,7 @@ async function start(){
  script.onerror=disconnected
  script.onload=()=>{
  peer=mode==='host'?new Peer(room.host,{debug:0}):new Peer({debug:0})
- peer.on('error',err=>{if(mode==='host'&&err.type==='peer-unavailable')return;disconnected()})
+ peer.on('error',err=>{if(mode==='host'&&err.type==='peer-unavailable')return;disconnected();note('Conexión: '+err.type)})
  peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()})
  if(mode==='host')peer.on('connection',accept)
  peer.on('open',()=>{
@@ -192,7 +192,7 @@ async function start(){
 function listen(){
  channel.on('close',disconnected);channel.on('error',disconnected)
  channel.on('data',d=>{
- if(d.names){useNames(d.names);occupied=d.occupied;connected=true;status('En línea');if(me<1)choose()}
+ if(d.names){useNames(d.names);occupied=d.occupied;connected=true;status(peer?'En línea':'Mismo navegador');if(me<1)choose()}
  if(d.error){pending=null;status('En línea');note(d.error)}
  if(pending&&d.ack===pending.request){delete draft[pending.kind+pending.topic];pending=null;status('En línea');note('Compartido con la mesa')}
  if(d.events){
